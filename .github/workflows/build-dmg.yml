@@ -1,0 +1,69 @@
+name: Build macOS DMG
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "Exile's Ledger.app/**"
+      - "mac_host/**"
+      - ".github/workflows/build-dmg.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-dmg:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile native Swift WKWebView binary (Universal arm64 + x86_64)
+        run: |
+          APP="Exile's Ledger.app"
+          SWIFT_SRC="mac_host/ExilesLedgerMac.swift"
+          swiftc -O -target arm64-apple-macos12.0 -framework Cocoa -framework WebKit "$SWIFT_SRC" -o /tmp/ExilesLedgerNative-arm64
+          swiftc -O -target x86_64-apple-macos12.0 -framework Cocoa -framework WebKit "$SWIFT_SRC" -o /tmp/ExilesLedgerNative-x86_64
+          lipo -create -output "$APP/Contents/MacOS/ExilesLedgerNative" /tmp/ExilesLedgerNative-arm64 /tmp/ExilesLedgerNative-x86_64
+          chmod +x "$APP/Contents/MacOS/ExilesLedgerNative" "$APP/Contents/MacOS/ExilesLedger"
+          file "$APP/Contents/MacOS/ExilesLedgerNative"
+
+      - name: Ad-hoc sign app bundle
+        run: |
+          APP="Exile's Ledger.app"
+          xattr -cr "$APP" || true
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict "$APP"
+
+      - name: Create macOS DMG with Applications symlink
+        run: |
+          mkdir -p /tmp/dmg_stage
+          cp -R "Exile's Ledger.app" /tmp/dmg_stage/
+          ln -s /Applications /tmp/dmg_stage/Applications
+          cp "打開我-Mac安裝教學.txt" /tmp/dmg_stage/
+          hdiutil create \
+            -volname "Exile's Ledger v13" \
+            -srcfolder /tmp/dmg_stage \
+            -ov -format UDZO \
+            "Exiles-Ledger-Mac-v13.dmg"
+          ls -lh "Exiles-Ledger-Mac-v13.dmg"
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Exiles-Ledger-Mac-v13-dmg
+          path: Exiles-Ledger-Mac-v13.dmg
+
+      - name: Publish GitHub Release with DMG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v13.0.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "Exiles-Ledger-Mac-v13.dmg" --clobber
+          else
+            gh release create "$TAG" "Exiles-Ledger-Mac-v13.dmg" \
+              --title "Exile's Ledger Mac v13 (Universal DMG)" \
+              --notes "流亡者清單 macOS v13 原生 Universal（Apple Silicon + Intel）無邊框懸浮 Widget 安裝檔。打開 DMG 後拖入 Applications 即可使用；首次打開若提示未公證，於 App 上按右鍵 →「打開」或於 Terminal 執行 \`xattr -dr com.apple.quarantine \"/Applications/Exile's Ledger.app\"\`。"
+          fi
