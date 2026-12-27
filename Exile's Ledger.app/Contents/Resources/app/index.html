@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>流亡者清單 · Exile's Ledger (PoE 2 Mac)</title>
+<link rel="icon" type="image/png" href="assets/orb_divine.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="appScaleRoot">
+  <div id="widgetShell" class="widget-shell">
+    <!-- Top Sculpted Cornice Bar (Drag handle for native macOS window) -->
+    <div class="cornice-bar" id="dragHandle">
+      <div class="cornice-l"></div>
+      <div class="cornice-m">
+        <div class="title-wrap">
+          <div class="app-title">流亡者清單</div>
+          <div class="app-subtitle">EXILE'S LEDGER</div>
+        </div>
+      </div>
+      <div class="cornice-r"></div>
+
+      <!-- Subtle floating window actions (sticky-note style, brighter on hover) -->
+      <div class="win-actions" id="winActions">
+        <button class="win-btn" id="btnPin" title="置頂懸浮 (Always on Top)">◈</button>
+        <button class="win-btn" id="btnScale" title="UI 縮放 (100% / 115% / 130%)">A+</button>
+        <button class="win-btn" id="btnMini" title="迷你模式 (Mini)">—</button>
+        <button class="win-btn close-orb" id="btnClose" title="隱藏／關閉">
+          <img src="assets/close_x_poe2.png" alt="✕">
+        </button>
+      </div>
+    </div>
+
+    <!-- Outer sculpted bronze frame body -->
+    <div class="frame-body">
+      <div class="frame-edge-l"></div>
+      <div class="frame-edge-r"></div>
+
+      <div class="inner-content" id="innerContent">
+        <!-- Status strip: Combo + Level + Quick Actions -->
+        <div class="status-strip">
+          <div class="status-left">
+            <span class="lvl-pill" id="lvlBadge">Lv.1 · 流亡新手</span>
+            <span class="combo-pill hidden" id="comboPill">✦ 1 連殺</span>
+          </div>
+          <div class="status-right">
+            <button class="icon-chip" id="btnSpin" title="占卜隨機抽選任務">✦ 占卜</button>
+            <button class="icon-chip" id="btnBgmQuick" title="切換 852Hz Lofi 背景音樂">♪ 852Hz</button>
+            <button class="icon-chip" id="btnMuteQuick" title="靜音開關 (M)">🔊</button>
+            <button class="icon-chip gold-chip" id="btnStash" title="儲藏箱 / 成就 / 設定">儲藏箱</button>
+          </div>
+        </div>
+
+        <!-- Tabs rail (Quest Lists) -->
+        <div class="tab-rail" id="tabRail"></div>
+
+        <!-- Main sculpted task well -->
+        <div class="well-box" id="wellBox">
+          <div class="well-scroll" id="taskScroll">
+            <div id="pendingList" class="task-list"></div>
+
+            <!-- All Clear banner -->
+            <div id="allClearCard" class="all-clear hidden">
+              <div class="ac-title">★ 地圖全清 · MAP CLEARED ★</div>
+              <div class="ac-sub">本卷軸所有契約目標已盡數斬殺！</div>
+            </div>
+
+            <!-- Empty state -->
+            <div id="emptyCard" class="empty-card hidden">
+              暫無待辦契約，喺下方輸入新目標吧。
+            </div>
+
+            <!-- Completed toggle -->
+            <div id="completedSection" class="completed-section hidden">
+              <button class="completed-toggle" id="btnToggleCompleted">
+                <span id="completedArrow">▸</span> 已斬殺契約（<span id="completedCount">0</span>）
+              </button>
+              <div id="completedList" class="task-list hidden"></div>
+              <div class="completed-footer hidden" id="completedFooter">
+                <button class="ghost-btn" id="btnClearCompleted">清空已完成</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Task Input Row -->
+        <div class="add-area">
+          <div class="rarity-picker" id="rarityPicker">
+            <button class="rp-btn active" data-r="normal" title="普通 (1-2件掉落)"><img src="assets/gem_normal.png" alt="">普通</button>
+            <button class="rp-btn" data-r="magic" title="魔法 (2-3件掉落)"><img src="assets/gem_magic.png" alt="">魔法</button>
+            <button class="rp-btn" data-r="rare" title="稀有 (3-5件掉落)"><img src="assets/gem_rare.png" alt="">稀有</button>
+            <button class="rp-btn" data-r="unique" title="傳奇 Boss (6-9件，壓軸必出神聖/魔鏡)"><img src="assets/gem_unique.png" alt="">Boss</button>
+          </div>
+          <div class="input-row">
+            <input type="text" id="taskInput" placeholder="寫低新契約目標…（Enter 新增）" maxlength="90">
+            <button class="amber-btn" id="btnAdd">刻錄</button>
+          </div>
+        </div>
+
+        <!-- Bottom Dual 4-Layer PoE 2 Thick-Glass Orbs: Life (XP) & Mana (Hydration Water) -->
+        <div class="orb-dock" id="orbDock">
+          <!-- Left Orb: Life / XP Progress -->
+          <div class="orb-slot" id="lifeOrbSlot" title="等級經驗值進度 (Life / XP)">
+            <div class="orb-frame">
+              <img class="orb-empty" src="assets/orb_glass_empty.png" alt="">
+              <div class="orb-liquid-clip" id="lifeLiquidClip">
+                <img class="orb-liquid" id="lifeLiquidImg" src="assets/orb_life_liquid.png" alt="">
+              </div>
+              <img class="orb-dome" src="assets/orb_glass_dome.png" alt="">
+              <img class="orb-bezel" src="assets/orb_bezel.png" alt="">
+              <div class="orb-readout">
+                <span class="orb-val" id="lifeVal">40</span>
+                <span class="orb-lbl" id="lifeLbl">XP</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Currency Quick Strip -->
+          <div class="orb-center">
+            <div class="currency-mini">
+              <span title="混沌石 Chaos"><img src="assets/orb_chaos.png" alt=""><b id="cChaos">2</b></span>
+              <span title="崇高石 Exalted"><img src="assets/orb_exalted.png" alt=""><b id="cExalted">0</b></span>
+              <span title="神聖石 Divine"><img src="assets/orb_divine.png" alt=""><b id="cDivine">0</b></span>
+              <span title="卡蘭德的魔鏡 Mirror"><img src="assets/orb_mirror.png" alt=""><b id="cMirror">0</b></span>
+            </div>
+            <div class="water-status" id="waterStatus">飲水 1/8 杯 · 每小時流乾</div>
+          </div>
+
+          <!-- Right Orb: Mana / Hydration Water -->
+          <div class="orb-slot clickable" id="manaOrbSlot" title="左鍵：飲 1 杯水 (W) ｜ 右鍵：撤銷">
+            <div class="orb-frame">
+              <img class="orb-empty" src="assets/orb_glass_empty.png" alt="">
+              <div class="orb-liquid-clip" id="manaLiquidClip">
+                <img class="orb-liquid" id="manaLiquidImg" src="assets/orb_mana_liquid.png" alt="">
+              </div>
+              <img class="orb-dome" src="assets/orb_glass_dome.png" alt="">
+              <img class="orb-bezel" src="assets/orb_mana_bezel.png" alt="">
+              <div class="orb-readout">
+                <span class="orb-val" id="manaVal">1/8</span>
+                <span class="orb-lbl" id="manaLbl">水球</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini mode compact summary strip -->
+      <div class="mini-strip hidden" id="miniStrip">
+        <span id="miniSummary">今日契約 4 項待辦</span>
+        <button class="icon-chip" id="btnExpandMini">展開</button>
+      </div>
+    </div>
+
+    <!-- Bottom outer frame bar -->
+    <div class="frame-bottom"></div>
+
+    <!-- Full-widget VFX Canvas Overlay (additive 'lighter') -->
+    <canvas id="vfxCanvas"></canvas>
+
+    <!-- NeverSink Loot Drop DOM Overlay -->
+    <div id="lootLayer"></div>
+
+    <!-- Toast Notifications -->
+    <div id="toastLayer"></div>
+
+    <!-- Undo Toast -->
+    <div id="undoToast" class="undo-toast hidden">
+      <span id="undoMsg">已斬殺目標</span>
+      <button id="btnUndoAction">還原</button>
+    </div>
+
+    <!-- Stash / Settings Modal -->
+    <div id="stashModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span class="modal-title">✦ 藏匿處 · 統計與設定</span>
+          <button class="modal-close" id="btnCloseStash"><img src="assets/close_x_poe2.png" alt="✕"></button>
+        </div>
+        <div class="modal-tabs">
+          <button class="mtab active" data-mt="bag">通貨與成就</button>
+          <button class="mtab" data-mt="fx">特效與音效</button>
+          <button class="mtab" data-mt="lists">捲軸與外觀</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Tab 1: Bag & Achievements -->
+          <div id="mt-bag" class="mpane">
+            <div class="sec-label">通貨收藏（NeverSink 掉寶累計）</div>
+            <div class="bag-grid">
+              <div class="bag-item"><img src="assets/orb_chaos.png" alt=""><span>混沌石</span><b id="bChaos">0</b></div>
+              <div class="bag-item"><img src="assets/orb_exalted.png" alt=""><span>崇高石</span><b id="bExalted">0</b></div>
+              <div class="bag-item"><img src="assets/orb_divine.png" alt=""><span>神聖石</span><b id="bDivine">0</b></div>
+              <div class="bag-item"><img src="assets/orb_mirror.png" alt=""><span>魔鏡</span><b id="bMirror">0</b></div>
+            </div>
+            <div class="sec-label">流亡者戰績</div>
+            <div class="stats-grid" id="statsGrid"></div>
+            <div class="sec-label">挑戰成就（7 項）</div>
+            <div class="ach-list" id="achList"></div>
+          </div>
+
+          <!-- Tab 2: VFX & Audio -->
+          <div id="mt-fx" class="mpane hidden">
+            <div class="sec-label">斬殺特效模式（6 大 WebP + ElevenLabs 主聲）</div>
+            <div class="pill-grid" id="vfxModeGrid">
+              <button data-vfx="auto">✦ 智慧自動</button>
+              <button data-vfx="ice">❄ 寒冰碎裂</button>
+              <button data-vfx="thunder">⚡ 雷霆審判</button>
+              <button data-vfx="nightfowl">★ 暗影渡鴉</button>
+              <button data-vfx="supernova">◆ 紫晶超新星</button>
+              <button data-vfx="blood">◆ 血契處刑</button>
+              <button data-vfx="soul">◆ 靈魂收割</button>
+            </div>
+            <div class="sec-label">背景音樂（WebAudio 即時合成）</div>
+            <div class="pill-grid cols4" id="bgmModeGrid">
+              <button data-bgm="off">關閉</button>
+              <button data-bgm="dark">暗黑環境</button>
+              <button data-bgm="lofi">Lo-Fi</button>
+              <button data-bgm="lofi852">✦ 852Hz</button>
+            </div>
+            <div class="slider-row">
+              <span>音效音量（特效 + NeverSink）</span>
+              <input type="range" id="sfxVol" min="0" max="100" value="25">
+              <b id="sfxVolTxt">25%</b>
+            </div>
+            <div class="slider-row">
+              <span>背景音樂音量</span>
+              <input type="range" id="bgmVol" min="0" max="100" value="25">
+              <b id="bgmVolTxt">25%</b>
+            </div>
+            <div class="toggle-row">
+              <button class="pill-btn" id="btnToggleMute">音效開關：開</button>
+              <button class="pill-btn" id="btnToggleReduced">動效：完整</button>
+              <button class="pill-btn" id="btnToggleLowPerf">畫質：標準</button>
+            </div>
+            <div class="sec-label">試播特效／掉寶</div>
+            <div class="pill-grid">
+              <button id="btnTestVfx">試播當前特效</button>
+              <button id="btnTestBossLoot">試播 Boss 掉寶</button>
+              <button id="btnTestWater">補充一杯水</button>
+            </div>
+          </div>
+
+          <!-- Tab 3: Lists & Window -->
+          <div id="mt-lists" class="mpane hidden">
+            <div class="sec-label">視窗外觀與 Mac 懸浮設定</div>
+            <div class="pill-grid cols3" id="scaleGrid">
+              <button data-scale="0">100%</button>
+              <button data-scale="1">115%</button>
+              <button data-scale="2">130%</button>
+            </div>
+            <div class="slider-row">
+              <span>視窗透明度</span>
+              <input type="range" id="opSlider" min="65" max="100" value="100">
+              <b id="opTxt">100%</b>
+            </div>
+            <div class="sec-label">任務捲軸管理</div>
+            <div class="input-row" style="margin-bottom:8px">
+              <input type="text" id="newListInput" placeholder="新增捲軸名稱（例如：工作、旅行）" maxlength="16">
+              <button class="amber-btn" id="btnCreateList">建立</button>
+            </div>
+            <button class="danger-btn" id="btnDeleteList">刪除當前捲軸</button>
+            <div class="sec-label" style="margin-top:12px">飲水目標（右側藍球 Mana）</div>
+            <div class="pill-grid cols3" id="waterGoalGrid">
+              <button data-wg="6">6 杯/日</button>
+              <button data-wg="8">8 杯/日</button>
+              <button data-wg="10">10 杯/日</button>
+            </div>
+            <button class="ghost-btn" id="btnResetDemo" style="margin-top:10px;width:100%">重設示範資料</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/audio_bank.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

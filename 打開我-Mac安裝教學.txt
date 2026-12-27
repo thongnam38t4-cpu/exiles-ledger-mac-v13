@@ -1,0 +1,44 @@
+流亡者清單 · Exile's Ledger — macOS Edition (v1.0 / PoE 2 v13 Full Pack)
+=======================================================================
+
+已完整整合：
+  1. PoE 2 暗黑哥德雕刻 UI（Concept V2 邊框、置中標題、Cardo 襯線字體）
+  2. 雙 4 層玻璃液體球：左 HP（等級 XP）／右 MP（每日飲水 W 鍵 + 每小時自動流失）
+  3. 6 大全新斬殺特效（1600×1600 4×8 WebP + 邊緣柔化加色混合 lighter）：
+     - ❄ 寒冰碎裂 Herald of Ice（2 秒連點 ×1 → ×2 → ×3 連鎖）
+     - ⚡ 雷霆審判 Herald of Thunder（ElevenLabs 原聲 + 連鎖電弧跳鄰近行）
+     - ✦ 暗影渡鴉 Nightfowl Eclipse（0.36s 月蝕停頓 + 7 隻渡鴉渦旋）
+     - ◆ 紫晶超新星 Singularity Supernova（80ms 頓幀 + 26 碎片 + 星塵漩渦）
+     - 🩸 血契處刑 Crimson Pact（ElevenLabs 原聲 + 血球環繞 + 鎖鏈崩碎）
+     - ☠ 靈魂收割 Soul Harvest（死靈法陣 + 60ms 鐮刀頓幀 + 魂爆）
+     * 支援「智慧自動（按稀有度輪換）」或手動鎖定單一特效！
+  4. NeverSink 分級掉寶系統（8 條 MP3 全數預載解碼，零 CORS、零延遲）：
+     - 普通 1–2 件 / 魔法 2–3 件 / 稀有 3–5 件 / 傳奇 Boss 6–9 件（壓軸必出神聖石／魔鏡！）
+     - 特效爆點 +350ms 跌第一件，之後每件 +260ms 彈跳落地
+     - 還原（Undo）保留視覺標籤，即時扣返 XP 與通貨統計
+  5. 852 Hz Solfeggio Lo-Fi / 暗黑環境 / Chill Lo-Fi 三款背景音樂（WebAudio 即時合成）
+  6. 儲藏箱（通貨袋／等級進度／7 項挑戰成就／完整設定）、占卜抽選、縮小迷你模式、UI 縮放
+
+【啟動方法（兩種任選）】
+
+方法 A — 即刻開用（免安裝、免編譯）
+  • 雙擊「Start-Mac-App.command」或「Exile's Ledger.app」
+  • 若 macOS 提示未簽署（Gatekeeper），喺檔案上按右鍵 →「打開」即可
+  • 有裝 Chrome / Brave / Edge / Arc 會自動以獨立 App 視窗打開
+
+方法 B — 升級成「真正無邊框置頂懸浮」原生 Mac Widget（推薦！）
+  • 雙擊「Build-Native-Floating-App.command」
+  • 會用 macOS 內建 Swift（AppKit + WKWebView）約 3 秒編譯出原生懸浮視窗
+    （無白邊標題列、圓角透明邊框、可置頂懸浮、右上角 Menu Bar ⚔ 圖示召喚、完全離線）
+  • 之後雙擊「Exile's Ledger.app」就會自動啟動原生懸浮版！
+  •（如果未裝 Xcode Command Line Tools，Terminal 會提示行 `xcode-select --install`）
+
+【快捷鍵】
+  • Enter：新增任務
+  • W：飲一杯水（補充右側 MP 藍球）
+  • M：靜音／解除靜音
+  • Esc：關閉彈窗
+
+【資料儲存】
+  • 所有任務、XP、通貨、挑戰成就、飲水紀錄與設定自動儲存喺本機 localStorage
+  • 完全離線運作，唔需要開任何背景伺服器

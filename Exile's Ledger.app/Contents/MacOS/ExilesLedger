@@ -1,0 +1,27 @@
+#!/bin/bash
+set -e
+APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+NATIVE_BIN="$APP_DIR/MacOS/ExilesLedgerNative"
+HTML_PATH="$APP_DIR/Resources/app/index.html"
+URL="file://${HTML_PATH// /%20}"
+
+# 1. Prefer compiled native Swift WKWebView floating widget (frameless, always-on-top, transparent)
+if [ -x "$NATIVE_BIN" ]; then
+  exec "$NATIVE_BIN"
+fi
+
+# 2. Fallback: frameless app-mode window via Chrome / Brave / Edge / Arc if installed
+for BROWSER in \
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" \
+  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" \
+  "/Applications/Arc.app/Contents/MacOS/Arc"
+do
+  if [ -x "$BROWSER" ]; then
+    "$BROWSER" --app="$URL" --window-size=440,740 --new-window >/dev/null 2>&1 &
+    exit 0
+  fi
+done
+
+# 3. Final fallback: open directly in Safari / default browser
+open "$HTML_PATH"
