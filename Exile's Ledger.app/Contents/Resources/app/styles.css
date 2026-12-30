@@ -44,52 +44,39 @@ body {
   flex-direction: column;
 }
 
-/* Sculpted Cornice Header */
+/* Sculpted Top Header Banner (matches Win11 header_poe2_real.png 1:1) */
 .cornice-bar {
   position: relative;
-  height: 54px;
-  display: flex;
-  align-items: stretch;
-  cursor: grab;
-  flex: none;
-}
-.cornice-bar:active { cursor: grabbing; }
-.cornice-l {
-  width: 58px;
-  background: url("assets/cornice_l.png") no-repeat left center / 100% 100%;
-  flex: none;
-}
-.cornice-m {
-  flex: 1;
-  background: url("assets/cornice_m.png") repeat-x center / auto 100%;
+  height: 62px;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.cornice-r {
-  width: 58px;
-  background: url("assets/cornice_r.png") no-repeat right center / 100% 100%;
+  background: #0f0e0c url("assets/header_poe2_real.png") center center / auto 62px no-repeat;
+  border-bottom: 1.5px solid #5e4e37;
+  cursor: grab;
   flex: none;
+  overflow: hidden;
 }
+.cornice-bar:active { cursor: grabbing; }
 .title-wrap {
-  text-align: center;
-  line-height: 1.05;
+  position: absolute;
+  left: 50%;
+  bottom: 4.5px;
+  height: 19px;
+  transform: translateX(calc(-50% + 2px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
-  margin-top: 2px;
 }
 .app-title {
-  font-size: 19px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: #f3e0b8;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95), 0 0 14px rgba(218, 168, 80, 0.42);
-}
-.app-subtitle {
-  font-size: 9px;
-  letter-spacing: 0.28em;
-  color: #c2a571;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
-  margin-top: 1px;
+  color: #1a1107;
+  line-height: 1;
+  text-shadow: 0 0 3px rgba(255, 240, 192, 0.7);
+  white-space: nowrap;
 }
 
 .win-actions {
